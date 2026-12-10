@@ -1,7 +1,5 @@
 ﻿using AppLogin.Data;
 using Microsoft.EntityFrameworkCore;
-using System.Data.Common;
-using WebHotel_vesion1._0.Controllers;
 using WebHotel_vesion1._0.Models;
 using WebHotel_vesion1._0.Repositories.Interfaces;
 using WebHotel_vesion1._0.ViewModel;
@@ -20,13 +18,22 @@ namespace WebHotel_vesion1._0.Repositories.Implementation
         }
         public async Task<bool> ActualizarReservacion(Reserva reserva)
         {
-            //var ReservaExistente =await _context.
-            throw new NotImplementedException();
-        }
+            var reservaExistente = await _context.Tb_Reservas
+                .FirstOrDefaultAsync(r => r.Id == reserva.Id && r.Estado == EstadoReserva.Pendiente);
 
-        public Task<bool> ActualizarReservacion(ReservaVM reserva)
-        {
-            throw new NotImplementedException();
+            if (reservaExistente == null || await _context.Pagos.AnyAsync(p => p.ReservaId == reserva.Id))
+            {
+                return false;
+            }
+
+            reservaExistente.FechadIngreso = reserva.FechadIngreso;
+            reservaExistente.FechaSalida = reserva.FechaSalida;
+            reservaExistente.HabitacionId = reserva.HabitacionId;
+            reservaExistente.Total = reserva.Total;
+            reservaExistente.MetodoPago = reserva.MetodoPago;
+
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<ReservaVM> BuscarReservacion(int id)
@@ -52,19 +59,8 @@ namespace WebHotel_vesion1._0.Repositories.Implementation
            // create  reservation 
         public async Task<Reserva> CrearReserva(Reserva nuevareserva)
         {
-            try
-            {
-
-                await _context.Tb_Reservas.AddAsync(nuevareserva);
-                await _context.SaveChangesAsync();
-
-            }
-            catch (DbException EX)
-            {
-                Console.WriteLine("error al insertar registro");
-
-            }
-
+            await _context.Tb_Reservas.AddAsync(nuevareserva);
+            await _context.SaveChangesAsync();
             return nuevareserva;
         }
 
@@ -119,20 +115,21 @@ namespace WebHotel_vesion1._0.Repositories.Implementation
              EmailUsuario=u.Usuario.Correo,
              PrecioPorNoche=u.Habitacion.PrecioPorNoche,
              
-             FechaIngreso=u.FechadIngreso,
-             FechaSalida=u.FechaSalida,
-             Total=u.Total,
-             Estado= u.Estado,
-             CantidadNoches=(u.FechaSalida-u.FechadIngreso).Days
+               FechaIngreso=u.FechadIngreso,
+               FechaSalida=u.FechaSalida,
+               Total=u.Total,
+               Estado= u.Estado,
+               CantidadNoches=(u.FechaSalida-u.FechadIngreso).Days,
+               EstaPagada=_context.Pagos.Any(p => p.ReservaId == u.Id && p.Estado == EstadoPago.Pagado)
 
-            }).ToListAsync();
+              }).ToListAsync();
            return  user_reservas;
         }
 
         public async Task<bool> MarcarReservaComoConfirmada(int reservaId)
         {
             var reserva = await _context.Tb_Reservas
-                .FirstOrDefaultAsync(r => r.Id == reservaId);
+                .FirstOrDefaultAsync(r => r.Id == reservaId && r.Estado == EstadoReserva.Pendiente);
 
             if (reserva == null)
             {

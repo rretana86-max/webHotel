@@ -81,7 +81,7 @@
                 nombreHabitacion: "@Model.NombreHabitacion",
                 fechaIngreso: "@Model.FechaIngreso.ToString("dd/MM/yyyy HH:mm")",
                 fechaSalida: "@Model.FechaSalida.ToString("dd/MM/yyyy HH:mm")",
-                total: @Model.Total
+               total: @Model.Total.ToString(System.Globalization.CultureInfo.InvariantCulture)
             };
 
             function formatCurrency(value) {
