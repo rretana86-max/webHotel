@@ -117,7 +117,11 @@
                             <td class="fw-semibold">@item.Total.ToString("C")</td>
                             <td>
                                 <div class="d-flex flex-wrap gap-2">
-                                    @if (item.Estado == EstadoReserva.Pendiente)
+                                    @if (item.EstaPagada)
+                                    {
+                                        <span class="badge rounded-pill text-bg-success">Pagada</span>
+                                    }
+                                    else if (item.Estado == EstadoReserva.Pendiente)
                                     {
                                         <a asp-controller="Pagos"
                                            asp-action="Pagar"
@@ -125,6 +129,10 @@
                                            class="btn btn-sm btn-pagar">
                                             Pagar
                                         </a>
+                                    }
+
+                                    @if (item.Estado == EstadoReserva.Pendiente)
+                                    {
                                         <form asp-controller="Reservas"
                                               asp-action="Cancelar"
                                               asp-route-id="@item.Id"

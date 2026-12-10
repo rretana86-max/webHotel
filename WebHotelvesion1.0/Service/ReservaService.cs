@@ -22,7 +22,18 @@ namespace WebHotel_vesion1._0.Service
         }   
         public Task<bool> ActualizarReservacion(Reserva reserva)
         {
-            throw new NotImplementedException();
+            ArgumentNullException.ThrowIfNull(reserva);
+            if (reserva.Id <= 0)
+            {
+                throw new ArgumentException("El id debe ser mayor a 0", nameof(reserva));
+            }
+
+            if (reserva.FechadIngreso >= reserva.FechaSalida || reserva.HabitacionId <= 0 || reserva.Total < 0)
+            {
+                throw new ArgumentException("Los datos de la reserva no son válidos", nameof(reserva));
+            }
+
+            return _ireserva.ActualizarReservacion(reserva);
         }
 
         public async  Task<ReservaVM> BuscarReservacion(int id)
@@ -40,32 +51,32 @@ namespace WebHotel_vesion1._0.Service
             return reservavm;
         }
 
-        public async Task<int > CrearReserva(string  UsuarioId, ReservaDto reservadto)
+        public async Task<int> CrearReserva(string UsuarioId, ReservaDto reservadto)
         {
-
-
-            try
+            if (string.IsNullOrWhiteSpace(UsuarioId))
             {
-                var reserva = new Reserva()
-                {
-                    HabitacionId = reservadto.HabitacionId,
-                    UsuarioId = UsuarioId,
-                    FechadIngreso = reservadto.ckeck_in,
-                    FechaSalida = reservadto.check_out,
-                    MetodoPago = "TARJETA",
-                    Estado =EstadoReserva.Pendiente,
-                    Total = reservadto.Total
-                };
-                
-              var reservacreada=  await _ireserva.CrearReserva(reserva);  
-                return reservacreada.Id;    
+                throw new ArgumentException("El usuario es obligatorio", nameof(UsuarioId));
             }
 
-            catch (Exception ex ) { }
+            ArgumentNullException.ThrowIfNull(reservadto);
+            if (reservadto.HabitacionId <= 0 || reservadto.ckeck_in >= reservadto.check_out || reservadto.Total < 0)
+            {
+                throw new ArgumentException("Los datos de la reserva no son válidos", nameof(reservadto));
+            }
 
+            var reserva = new Reserva
+            {
+                HabitacionId = reservadto.HabitacionId,
+                UsuarioId = UsuarioId,
+                FechadIngreso = reservadto.ckeck_in,
+                FechaSalida = reservadto.check_out,
+                MetodoPago = "TARJETA",
+                Estado = EstadoReserva.Pendiente,
+                Total = reservadto.Total
+            };
 
-
-            return 0;
+            var reservaCreada = await _ireserva.CrearReserva(reserva);
+            return reservaCreada.Id;
         }
 
         public Task<bool> EliminarReservacion(int id)

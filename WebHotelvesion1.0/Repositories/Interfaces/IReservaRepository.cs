@@ -11,6 +11,8 @@ namespace WebHotel_vesion1._0.Repositories.Interfaces
 
         Task<ReservaVM> BuscarReservacion(int id);
 
+        Task<bool> ActualizarReservacion(Reserva reserva);
+
         Task<bool> MarcarReservaComoConfirmada(int reservaId);
 
         Task<bool> EliminarReservacion(int id);

@@ -27,5 +27,7 @@ namespace WebHotel_vesion1._0.ViewModel
         public decimal Total { get; set; }
 
         public EstadoReserva Estado { get; set; }
+
+        public bool EstaPagada { get; set; }
     }
 }
